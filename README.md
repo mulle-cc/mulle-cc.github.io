@@ -11,8 +11,11 @@ development.
 - **Stack:** hand-written HTML + CSS, with `application/ld+json` metadata.
   GitHub Pages serves the repository directly.
 - **Social preview:** `assets/social.png` (1200×675) is the OpenGraph/Twitter
-  card. `assets/social.svg` is the editable source; regenerate with
+  card, referenced as `assets/social.png?v=2`. `assets/social.svg` is the
+  editable source; regenerate with
   `rsvg-convert -w 1200 -h 675 assets/social.svg -o assets/social.png`.
+  Bump the `?v=` query whenever the card changes, because Slack, Twitter and
+  friends cache the image URL for a long time.
 - **Machines:** `llms.txt` carries the same story as prose for AI assistants
   and is advertised via `<link rel="alternate" type="text/markdown">`.
 - **Favicon:** `assets/favicon.svg` (`cc` in a hairline box on ink).
