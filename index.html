@@ -280,13 +280,8 @@
          </svg>
 
          <figcaption class="route-caption">
-            C and Objective-C are preprocessed together — includes resolved,
-            macros expanded — and parsed into one tree whose nodes are
-            Objective-C classes. The headline output is that tree written back
-            as C, which any C compiler can then build against the portable
-            mulle-objc runtime — so Objective-C goes wherever C does. mulle-cc
-            can also emit LLVM IR or compile x86-64 and arm64 objects in ELF or
-            Mach-O with DWARF or STABS directly, and mulle-cc-lsp reads the tree.
+            Preprocess, parse into one tree of Objective-C classes, then emit C,
+            LLVM IR, or native objects.
          </figcaption>
       </figure>
 

@@ -318,14 +318,15 @@ code {
 /* a floating corner sash: the status stays over the page as it scrolls */
 .release-ribbon {
    position: fixed;
-   top: 5.2rem;
-   right: -48px;
+   top: 4.1rem;
+   left: 58%;
+   right: auto;
    z-index: 2;
-   width: 360px;
+   width: 52vw;
    margin: 0;
    padding: 9px 0 8px;
-   transform-origin: 100% 50%;
-   transform: rotate(-30deg);
+   transform-origin: 0 50%;
+   transform: rotate(23deg);
    background: rgba(10, 10, 18, 0.82);
    border-top: 1px solid rgba(95, 214, 230, 0.7);
    border-bottom: 1px solid rgba(95, 214, 230, 0.7);
@@ -567,6 +568,7 @@ code {
    max-width: 74ch;
    margin: 26px auto 0;
    color: var(--muted);
+   font-style: italic;
    text-align: center;
    font-size: clamp(0.88rem, 1.1vw, 0.95rem);
    line-height: 1.66;
@@ -879,9 +881,11 @@ code {
    .release-ribbon {
       top: auto;
       bottom: 1rem;
+      left: auto;
       right: -34px;
       width: 210px;
       padding: 8px 0 7px;
+      transform-origin: 100% 50%;
       transform: rotate(34deg);
       font-size: 0.6rem;
       letter-spacing: 0.16em;
