@@ -2,7 +2,7 @@
 
 > One front end for C and Objective-C, several outputs. mulle-cc is a C and
 > Objective-C compiler for the mulle ecosystem, written in Objective-C on top
-> of MulleObjC. It is under active development.
+> of MulleObjC. It is under active development and has not been released yet.
 
 ## What it is
 

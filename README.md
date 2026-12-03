@@ -3,6 +3,9 @@
 Landing page for [mulle-cc](https://github.com/mulle-cc/mulle-cc), the
 C and Objective-C compiler being built for the mulle ecosystem.
 
+**Status: not yet released.** The hero carries a prominent stamp, and the
+compiler is still in development.
+
 - **Live site:** https://mulle-cc.github.io/
 - **Stack:** hand-written HTML + CSS, with `application/ld+json` metadata.
   GitHub Pages serves the repository directly.
