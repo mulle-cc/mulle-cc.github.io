@@ -1,0 +1,127 @@
+# mulle-cc
+
+> One front end for C and Objective-C, several outputs. mulle-cc is a C and
+> Objective-C compiler for the mulle ecosystem, written in Objective-C on top
+> of MulleObjC. It is under active development.
+
+## What it is
+
+mulle-cc preprocesses and parses C and Objective-C into one AST of
+Objective-C classes, and can hand the result back in several forms:
+
+- C source, written back by the reference C emitter (the "oracle")
+- LLVM IR (`.ir`)
+- x86-64 or arm64 assembly text (`-S`)
+- x86-64 or arm64 objects (`--emit-object`) in ELF or Mach-O
+- static ELF executables (`--emit-executable`)
+- DWARF v5 or legacy STABS debug information (`-g`, `-gstabs`)
+- the preprocessed source (`-E`)
+- a byte-exact source rewrite (`--editor`)
+
+C and Objective-C share one front end and are parsed into the same tree.
+Objective-C (`@interface`, `@implementation`, categories, methods, selectors)
+is also written back as C with a `mulle-objc` load image. `.aam` sources take
+the same path.
+
+C source is the headline output: because the tree can be written back as plain
+C, any C compiler can build the result against the portable mulle-objc runtime
+— so Objective-C goes wherever C does. The LLVM IR and object backends are a
+convenience, direct from the compiler.
+
+It is a standalone compiler with its own preprocessor, front end and backends.
+The preprocessor, the x86-64 and arm64 encoders and the ELF writer are part of
+the compiler.
+
+## Key facts
+
+- Target language: C11, with C23 features landing; Objective-C as understood
+  by mulle-clang.
+- Backends: x86-64 and arm64, each with its own machine-code encoder. Objects
+  are ELF or Mach-O; `--emit-executable` produces a static ELF directly.
+- Debug information: DWARF v5 and STABS, checked against clang with gdb and
+  readelf.
+- Editor: `mulle-cc --editor`, a separate lexical rewriter (`mulle-cc-edit`)
+  that needs only the allocator and the C lexer. A no-op rewrite is
+  byte-for-byte identical. The rewriter and parser also back the language
+  server, `mulle-cc-lsp`, which reads the tree.
+- Extension: types are registered by Objective-C modules. `decimal.m` adds
+  `_Decimal32`, `_Decimal64` and `_Decimal128` end to end.
+- Licence: BSD-3-Clause.
+- Status (2026-11-29): C test suite 59/59; 3,309 files rewritten 1:1 with 0
+  differences; 8/8 Objective-C images match mulle-clang; self-hosting loop
+  30/30 emit and compile with 0 fixpoint diffs; MulleObjC 45/45 emit and
+  compile; 203 Objective-C runtime fixtures exercised with 0 emit/C/link/run
+  failures.
+
+## Building
+
+Requires mulle-sde and a C compiler for the dependencies. Release is the
+supported build configuration.
+
+```sh
+git clone https://github.com/mulle-cc/mulle-cc.git
+cd mulle-cc
+mulle-sde craft --build-style Release --c-build-style Release
+```
+
+Then:
+
+```sh
+printf 'int main(void){return 42;}\n' > hello.c
+mulle-cc --run hello.c        # exit status 42
+```
+
+## Components
+
+The compiler is seven libraries plus a small driver, with a separate
+preprocessor and lexer:
+
+- `mulle-cc` — driver and umbrella header
+- `mulle-cc-engine` — base, AST, parser, C emitter
+- `mulle-cc-objc` — Objective-C grammar and emitter
+- `mulle-cc-edit` — lexical 1:1 rewriter
+- `mulle-cc-backend` — sections, symbols, relocations, debug registry
+- `mulle-cc-x64` — x86-64 machine-code backend
+- `mulle-cc-arm64` — arm64 machine-code backend
+- `mulle-cc-dwarf`, `mulle-cc-stabs` — debug formats
+- `mulle-cpp-engine`, `mulle-cpp-lexer` — preprocessor and lexer
+
+## Related projects
+
+- mulle-clang — the LLVM-based compiler shipping today:
+  https://github.com/mulle-cc/mulle-clang-project
+- mulle-gdb — a GDB fork that understands the mulle-objc runtime:
+  https://github.com/mulle-cc/mulle-gdb
+- mulle-cpp — a standalone C preprocessor filter:
+  https://github.com/mulle-cc/mulle-cpp
+- tree-sitter-mulle-objc — C + Objective-C grammar:
+  https://github.com/mulle-cc/tree-sitter-mulle-objc
+- mulle-cosmopolitan, mulle-cosmopolitan-cc — one static APE binary for Linux,
+  macOS, Windows and the BSDs:
+  https://github.com/mulle-cc/mulle-cosmopolitan
+- mulle-musl, mulle-musl-cc — fully static musl builds:
+  https://github.com/mulle-cc/mulle-musl
+- mulle-objc-cc — make mulle-clang the default Objective-C compiler:
+  https://github.com/mulle-cc/mulle-objc-cc
+- mulle-clang-mingw, mulle-clang-cpack — Windows builds and installers for
+  mulle-clang: https://github.com/mulle-cc/mulle-clang-mingw
+- roam-code — local codebase intelligence for AI agents:
+  https://github.com/mulle-cc/roam-code
+- mulle-agvtool — CocoaPods podspec version sync:
+  https://github.com/mulle-cc/mulle-agvtool
+- mulle-objc — the language and runtime ecosystem:
+  https://mulle-objc.github.io/
+- mulle-core — the C library underneath:
+  https://mulle-core.github.io/
+- mulle-sde — dependency and build tooling:
+  https://mulle-sde.github.io/
+
+## Links
+
+- Homepage: https://mulle-cc.github.io/
+- Source: https://github.com/mulle-cc/mulle-cc
+- README: https://github.com/mulle-cc/mulle-cc/blob/master/README.md
+- Component map: https://github.com/mulle-cc/mulle-cc/blob/master/COMPONENTS.md
+- Organization: https://github.com/mulle-cc
+- Discord: https://discord.gg/5PAnRR28aM
+- Author: Nat! (Mulle kybernetiK), https://www.mulle-kybernetik.com/weblog

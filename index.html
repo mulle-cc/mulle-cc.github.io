@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+   <meta charset="utf-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1">
+   <meta name="theme-color" content="#0a0a12">
+
+   <title>mulle-cc — C and Objective-C compiler</title>
+   <meta name="description" content="mulle-cc preprocesses C and Objective-C into one AST of Objective-C classes, then emits C, LLVM IR, x86-64 or arm64 objects (ELF and Mach-O), static ELF executables, and DWARF or STABS.">
+   <meta name="keywords" content="mulle-cc, C compiler, Objective-C compiler, C23, preprocessor, AST, LLVM IR, x86-64, arm64, ELF, Mach-O, DWARF, STABS, mulle-clang, mulle-gdb, tree-sitter, BSD">
+   <meta name="robots" content="index,follow">
+   <meta name="author" content="Mulle kybernetiK (Nat!)">
+
+   <!-- social -->
+   <meta property="og:title" content="mulle-cc — C and Objective-C compiler">
+   <meta property="og:description" content="Preprocess C and Objective-C into one tree of Objective-C classes. Emit C, LLVM IR, x86-64 or arm64 objects, or a static ELF — with DWARF or STABS.">
+   <meta property="og:type" content="website">
+   <meta property="og:url" content="https://mulle-cc.github.io/">
+   <meta property="og:site_name" content="mulle-cc">
+   <meta property="og:image" content="https://mulle-cc.github.io/assets/social.png">
+   <meta property="og:image:width" content="1200">
+   <meta property="og:image:height" content="675">
+   <meta property="og:image:alt" content="mulle-cc — C and Objective-C compiler">
+   <meta name="twitter:card" content="summary_large_image">
+   <meta name="twitter:site" content="@mulle_nat">
+   <meta name="twitter:creator" content="@mulle_nat">
+   <meta name="twitter:title" content="mulle-cc — C and Objective-C compiler">
+   <meta name="twitter:description" content="Preprocess C and Objective-C into one tree of Objective-C classes. Emit C, LLVM IR, x86-64 or arm64 objects, or a static ELF — with DWARF or STABS.">
+   <meta name="twitter:image" content="https://mulle-cc.github.io/assets/social.png">
+   <meta name="twitter:image:alt" content="mulle-cc — C and Objective-C compiler">
+
+   <link rel="stylesheet" href="style.css">
+   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+   <link rel="alternate" type="text/markdown" href="llms.txt" title="mulle-cc for AI assistants">
+
+   <script type="application/ld+json">
+   {
+      "@context": "https://schema.org",
+      "@type": "SoftwareSourceCode",
+      "name": "mulle-cc",
+      "description": "A C and Objective-C compiler for the mulle ecosystem, with a C emitter, x86-64 and arm64 backends, static ELF output, DWARF v5 and STABS debug information, and byte-exact source rewriting.",
+      "programmingLanguage": ["C", "Objective-C"],
+      "runtimePlatform": ["Linux", "macOS"],
+      "license": "https://opensource.org/licenses/BSD-3-Clause",
+      "url": "https://mulle-cc.github.io/",
+      "codeRepository": "https://github.com/mulle-cc/mulle-cc",
+      "keywords": ["C23", "Objective-C", "compiler", "preprocessor", "LLVM IR", "x86-64", "arm64", "ELF", "Mach-O", "DWARF", "STABS", "source rewriting", "mulle-clang", "mulle-gdb", "tree-sitter"],
+      "author": { "@type": "Person", "name": "Nat!", "url": "https://www.mulle-kybernetik.com/weblog" },
+      "isPartOf": { "@type": "SoftwareApplication", "name": "mulle-objc", "url": "https://mulle-objc.github.io/" },
+      "subjectOf": [
+         { "@type": "TechArticle", "name": "mulle-cc README", "url": "https://github.com/mulle-cc/mulle-cc/blob/master/README.md" },
+         { "@type": "TechArticle", "name": "mulle-cc components", "url": "https://github.com/mulle-cc/mulle-cc/blob/master/COMPONENTS.md" }
+      ]
+   }
+   </script>
+</head>
+<body>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+   <div class="wrap topbar-inner">
+      <a class="brand" href="#top" aria-label="mulle-cc home">
+         <span class="brand-mark" aria-hidden="true">cc</span>
+         <span class="brand-name">mulle-cc</span>
+      </a>
+
+      <nav class="nav" aria-label="Main navigation">
+         <a href="#pipeline">Compiler</a>
+         <a href="#projects">Projects</a>
+         <a class="nav-cta" href="https://github.com/mulle-cc/mulle-cc" rel="noopener">GitHub ↗</a>
+      </nav>
+
+      <details class="menu">
+         <summary aria-label="Open menu">index <span aria-hidden="true">＋</span></summary>
+         <nav class="menu-panel" aria-label="Sections">
+            <a href="#pipeline">Compiler</a>
+            <a href="#projects">Projects</a>
+            <a href="https://github.com/mulle-cc/mulle-cc" rel="noopener">GitHub ↗</a>
+         </nav>
+      </details>
+   </div>
+</header>
+
+<main id="main">
+
+   <!-- ============================================================ HERO -->
+   <section class="hero" id="top">
+      <div class="wrap hero-grid">
+
+         <div class="hero-copy">
+            <p class="kicker"><i aria-hidden="true"></i> C + Objective-C · x86-64 · arm64 · ELF</p>
+
+            <h1>Objective-C<br><em>in. C out.</em></h1>
+
+            <p class="hero-sub">
+               mulle-cc reads C and Objective-C into one AST of Objective-C
+               classes, then writes it back as C, emits LLVM IR, or compiles
+               x86-64 or arm64 objects in ELF or Mach-O — with DWARF or STABS.
+               Preprocessor, front end and emitters are all part of the
+               compiler.
+            </p>
+         </div>
+
+      </div>
+   </section>
+
+   <!-- ======================================================== COMPILER -->
+   <section class="section" id="pipeline">
+      <header class="sec-head">
+         <p class="sec-num">01 / compiler</p>
+         <div>
+            <h2>The mulle-cc compiler / transpiler.</h2>
+            <p class="sec-lead">
+               Each stage is driven by a program: mulle-cc drives the input and
+               the outputs, mulle-cpp the preprocessor — the same engine runs
+               inside mulle-cc as -E — and mulle-cc-lsp reads the tree. The
+               headline output is plain C: hand it to any C compiler and
+               Objective-C runs wherever C does.
+            </p>
+         </div>
+      </header>
+
+      <figure class="route-figure">
+         <svg class="route-svg route-svg-wide" viewBox="0 0 1120 330" role="img"
+              aria-labelledby="route-title-wide" aria-describedby="route-desc-wide">
+            <title id="route-title-wide">The compiler route</title>
+            <desc id="route-desc-wide">C and Objective-C are preprocessed together and
+            parsed into one AST of Objective-C classes. The headline output is C
+            source, which any C compiler can build against the portable
+            mulle-objc runtime — so Objective-C goes wherever C does. mulle-cc
+            can also emit LLVM IR or compile x86-64 and arm64 objects in ELF or
+            Mach-O with DWARF or STABS directly. The route is driven by
+            programs: mulle-cc drives the input and the outputs, mulle-cpp the
+            preprocessor, and mulle-cc-lsp reads the tree.</desc>
+            <defs>
+               <marker id="flow-w" viewBox="0 0 10 10" refX="9" refY="5"
+                       markerWidth="6.5" markerHeight="6.5" orient="auto">
+                  <path d="M0,0 L10,5 L0,10 Z" class="flow-head"/>
+               </marker>
+            </defs>
+
+            <!-- programs that drive the stages -->
+            <rect x="90" y="42" width="120" height="30" rx="4" class="cmd-box"/>
+            <text x="104" y="61" class="cmd"><tspan class="cmd-prompt">$</tspan> mulle-cc</text>
+            <line x1="150" y1="72" x2="150" y2="162" class="flow" marker-end="url(#flow-w)"/>
+
+            <rect x="333" y="42" width="134" height="30" rx="4" class="cmd-box"/>
+            <text x="347" y="61" class="cmd"><tspan class="cmd-prompt">$</tspan> mulle-cpp</text>
+            <line x1="400" y1="72" x2="400" y2="162" class="flow" marker-end="url(#flow-w)"/>
+
+            <rect x="541" y="42" width="158" height="30" rx="4" class="cmd-box"/>
+            <text x="555" y="61" class="cmd"><tspan class="cmd-prompt">$</tspan> mulle-cc-lsp</text>
+            <line x1="620" y1="160" x2="620" y2="72" class="flow" marker-end="url(#flow-w)"/>
+
+            <!-- the customer of the C source -->
+            <rect x="758" y="42" width="84" height="30" rx="4" class="cmd-box"/>
+            <text x="772" y="61" class="cmd"><tspan class="cmd-prompt">$</tspan> cc</text>
+            <line x1="800" y1="160" x2="800" y2="72" class="flow" marker-end="url(#flow-w)"/>
+            <text x="852" y="58" class="tag">host compiler</text>
+
+            <!-- the rail -->
+            <line x1="150" y1="170" x2="800" y2="170" class="rail"/>
+            <path d="M 268 162 L 280 170 L 268 178" class="chev"/>
+            <path d="M 503 162 L 515 170 L 503 178" class="chev"/>
+            <path d="M 682 162 L 694 170 L 682 178" class="chev"/>
+
+            <!-- IN -->
+            <circle cx="150" cy="170" r="7" class="station"/>
+            <circle cx="150" cy="170" r="2.5" class="station-core"/>
+            <text x="150" y="200" class="tag" text-anchor="middle">IN</text>
+            <text x="150" y="230" class="node-title" text-anchor="middle">C + Objective-C</text>
+            <text x="150" y="254" class="node-sub" text-anchor="middle">.c .h · .m .aam</text>
+
+            <!-- PREPROCESS -->
+            <circle cx="400" cy="170" r="7" class="station"/>
+            <circle cx="400" cy="170" r="2.5" class="station-core"/>
+            <text x="400" y="200" class="tag" text-anchor="middle">PREPROCESS</text>
+            <text x="400" y="230" class="node-title" text-anchor="middle">Preprocess</text>
+            <text x="400" y="254" class="node-sub" text-anchor="middle">includes · macros · -E</text>
+
+            <!-- AST -->
+            <circle cx="620" cy="170" r="7" class="station"/>
+            <circle cx="620" cy="170" r="2.5" class="station-core"/>
+            <text x="620" y="200" class="tag" text-anchor="middle">ONE TREE</text>
+            <text x="620" y="230" class="node-title" text-anchor="middle">AST</text>
+            <text x="620" y="254" class="node-sub" text-anchor="middle">Objective-C classes</text>
+
+            <!-- OUT: the transpiled C -->
+            <circle cx="800" cy="170" r="7" class="station"/>
+            <circle cx="800" cy="170" r="2.5" class="station-core"/>
+            <text x="800" y="200" class="tag" text-anchor="middle">OUT</text>
+            <text x="800" y="230" class="node-title" text-anchor="middle">C</text>
+            <text x="800" y="254" class="node-sub" text-anchor="middle">.c out</text>
+
+            <!-- direct backends dangle off the OUT node -->
+            <path d="M 807 170 H 840 V 312" class="dangle"/>
+            <path d="M 840 252 H 852" class="dangle"/>
+            <path d="M 840 312 H 852" class="dangle"/>
+            <text x="858" y="256" class="dangle-sym">.ir</text>
+            <text x="892" y="256" class="exit-desc">LLVM IR</text>
+            <text x="858" y="310" class="dangle-sym">.o</text>
+            <text x="892" y="306" class="exit-desc">X86-64 / ARM64</text>
+            <text x="892" y="322" class="exit-desc">ELF / MACH-O</text>
+         </svg>
+
+         <svg class="route-svg route-svg-narrow" viewBox="0 0 400 880" role="img"
+              aria-labelledby="route-title-narrow" aria-describedby="route-desc-narrow">
+            <title id="route-title-narrow">The compiler route</title>
+            <desc id="route-desc-narrow">C and Objective-C are preprocessed together and
+            parsed into one AST of Objective-C classes. The headline output is C
+            source, which any C compiler can build against the portable
+            mulle-objc runtime — so Objective-C goes wherever C does. mulle-cc
+            can also emit LLVM IR or compile x86-64 and arm64 objects in ELF or
+            Mach-O with DWARF or STABS directly. The route is driven by
+            programs: mulle-cc drives the input and the outputs, mulle-cpp the
+            preprocessor, and mulle-cc-lsp reads the tree.</desc>
+            <defs>
+               <marker id="flow-n" viewBox="0 0 10 10" refX="9" refY="5"
+                       markerWidth="6.5" markerHeight="6.5" orient="auto">
+                  <path d="M0,0 L10,5 L0,10 Z" class="flow-head"/>
+               </marker>
+            </defs>
+
+            <line x1="44" y1="100" x2="44" y2="700" class="rail"/>
+            <path d="M 36 204 L 44 214 L 52 204" class="chev"/>
+            <path d="M 36 404 L 44 414 L 52 404" class="chev"/>
+            <path d="M 36 604 L 44 614 L 52 604" class="chev"/>
+
+            <!-- IN: mulle-cc drives it -->
+            <circle cx="44" cy="100" r="7" class="station"/>
+            <circle cx="44" cy="100" r="2.5" class="station-core"/>
+            <line x1="140" y1="100" x2="54" y2="100" class="flow" marker-end="url(#flow-n)"/>
+            <rect x="140" y="86" width="150" height="28" rx="4" class="cmd-box"/>
+            <text x="154" y="105" class="cmd"><tspan class="cmd-prompt">$</tspan> mulle-cc</text>
+            <text x="72" y="140" class="tag">IN</text>
+            <text x="72" y="172" class="node-title">C + Objective-C</text>
+            <text x="72" y="196" class="node-sub">.c .h · .m .aam</text>
+
+            <!-- PREPROCESS: mulle-cpp drives it -->
+            <circle cx="44" cy="300" r="7" class="station"/>
+            <circle cx="44" cy="300" r="2.5" class="station-core"/>
+            <line x1="140" y1="300" x2="54" y2="300" class="flow" marker-end="url(#flow-n)"/>
+            <rect x="140" y="286" width="150" height="28" rx="4" class="cmd-box"/>
+            <text x="154" y="305" class="cmd"><tspan class="cmd-prompt">$</tspan> mulle-cpp</text>
+            <text x="72" y="340" class="tag">PREPROCESS</text>
+            <text x="72" y="372" class="node-title">Preprocess</text>
+            <text x="72" y="396" class="node-sub">includes · macros · -E</text>
+
+            <!-- AST: mulle-cc-lsp reads it -->
+            <circle cx="44" cy="500" r="7" class="station"/>
+            <circle cx="44" cy="500" r="2.5" class="station-core"/>
+            <line x1="54" y1="500" x2="138" y2="500" class="flow" marker-end="url(#flow-n)"/>
+            <rect x="140" y="486" width="158" height="28" rx="4" class="cmd-box"/>
+            <text x="154" y="505" class="cmd"><tspan class="cmd-prompt">$</tspan> mulle-cc-lsp</text>
+            <text x="72" y="540" class="tag">ONE TREE</text>
+            <text x="72" y="572" class="node-title">AST</text>
+            <text x="72" y="596" class="node-sub">Objective-C classes</text>
+
+            <!-- OUT: the transpiled C -->
+            <circle cx="44" cy="700" r="7" class="station"/>
+            <circle cx="44" cy="700" r="2.5" class="station-core"/>
+            <line x1="54" y1="700" x2="138" y2="700" class="flow" marker-end="url(#flow-n)"/>
+            <rect x="140" y="686" width="86" height="28" rx="4" class="cmd-box"/>
+            <text x="154" y="705" class="cmd"><tspan class="cmd-prompt">$</tspan> cc</text>
+            <text x="72" y="740" class="tag">OUT</text>
+            <text x="72" y="772" class="node-title">C</text>
+            <text x="72" y="796" class="node-sub">.c · any C compiler</text>
+
+            <!-- direct backends dangle on the side -->
+            <path d="M 44 707 V 860" class="dangle"/>
+            <path d="M 44 832 H 56" class="dangle"/>
+            <path d="M 44 860 H 56" class="dangle"/>
+            <text x="62" y="836" class="dangle-sym">.ir</text>
+            <text x="96" y="836" class="exit-desc">LLVM IR</text>
+            <text x="62" y="864" class="dangle-sym">.o</text>
+            <text x="96" y="864" class="exit-desc">X86-64 / ARM64 · ELF / MACH-O</text>
+         </svg>
+
+         <figcaption class="route-caption">
+            C and Objective-C are preprocessed together — includes resolved,
+            macros expanded — and parsed into one tree whose nodes are
+            Objective-C classes. The headline output is that tree written back
+            as C, which any C compiler can then build against the portable
+            mulle-objc runtime — so Objective-C goes wherever C does. mulle-cc
+            can also emit LLVM IR or compile x86-64 and arm64 objects in ELF or
+            Mach-O with DWARF or STABS directly, and mulle-cc-lsp reads the tree.
+         </figcaption>
+      </figure>
+
+      <div class="parts">
+         <h3>The parts.</h3>
+         <p class="parts-lead">
+            mulle-cc is written in Objective-C and split into seven libraries
+            around a small driver. Every stage is a library that can be read,
+            linked or replaced; a module can register a new type kind and own
+            its keyword.
+         </p>
+
+         <div class="parts-list">
+         <a href="https://github.com/mulle-cc/mulle-cc-engine" rel="noopener">
+            <b>mulle-cc-engine</b><span>base, AST, parser, C emitter</span>
+         </a>
+         <a href="https://github.com/mulle-cc/mulle-cc-objc" rel="noopener">
+            <b>mulle-cc-objc</b><span>Objective-C grammar and C emitter</span>
+         </a>
+         <a href="https://github.com/mulle-cc/mulle-cc-x64" rel="noopener">
+            <b>mulle-cc-x64</b><span>x86-64 encoder and C ABI</span>
+         </a>
+         <a href="https://github.com/mulle-cc/mulle-cc-backend" rel="noopener">
+            <b>mulle-cc-backend</b><span>sections, symbols, relocations</span>
+         </a>
+         <a href="https://github.com/mulle-cc/mulle-cc-dwarf" rel="noopener">
+            <b>mulle-cc-dwarf</b><span>DWARF v5 writer</span>
+         </a>
+         <a href="https://github.com/mulle-cc/mulle-cc-stabs" rel="noopener">
+            <b>mulle-cc-stabs</b><span>STABS writer</span>
+         </a>
+         <a href="https://github.com/mulle-cc/mulle-cc-edit" rel="noopener">
+            <b>mulle-cc-edit</b><span>lexical 1:1 rewriter</span>
+         </a>
+         <a href="https://github.com/mulle-cc/mulle-cc" rel="noopener">
+            <b>mulle-cc</b><span>driver and umbrella header</span>
+         </a>
+      </div>
+
+      <p class="parts-note">
+         Also on site:
+         <a href="https://github.com/mulle-cc/mulle-cc-arm64" rel="noopener">mulle-cc-arm64</a>
+         (arm64 backend).
+      </p>
+      </div>
+   </section>
+
+   <!-- ========================================================== PROJECTS -->
+   <section class="section" id="projects">
+      <header class="sec-head">
+         <p class="sec-num">02 / projects</p>
+         <div>
+            <h2>Other projects.</h2>
+            <p class="sec-lead">
+               mulle-cc does not stand alone. These neighbouring repositories
+               supply the compiler it is measured against, the preprocessor it
+               shares, the runtime it targets, the toolchains that carry its
+               output — and the tooling around it.
+            </p>
+         </div>
+      </header>
+
+      <div class="gallery">
+         <a class="gcard" href="https://github.com/mulle-cc/mulle-clang-project" rel="noopener">
+            <span class="gcard-top"><span class="gcard-icon" aria-hidden="true">🐲</span><span class="gcard-name">mulle-clang</span></span>
+            <span class="gcard-desc">Objective-C compiler and tools that track the LLVM project.</span>
+            <span class="gcard-repo">mulle-cc / mulle-clang-project ↗</span>
+         </a>
+         <a class="gcard" href="https://github.com/mulle-cc/mulle-gdb" rel="noopener">
+            <span class="gcard-top"><span class="gcard-icon" aria-hidden="true">🦗</span><span class="gcard-name">mulle-gdb</span></span>
+            <span class="gcard-desc">A GDB build that understands the mulle-objc runtime.</span>
+            <span class="gcard-repo">mulle-cc / mulle-gdb ↗</span>
+         </a>
+         <a class="gcard" href="https://github.com/mulle-cc/tree-sitter-mulle-objc" rel="noopener">
+            <span class="gcard-top"><span class="gcard-icon" aria-hidden="true">🌳</span><span class="gcard-name">tree-sitter-mulle-objc</span></span>
+            <span class="gcard-desc">A tree-sitter grammar for C and Objective-C.</span>
+            <span class="gcard-repo">mulle-cc / tree-sitter-mulle-objc ↗</span>
+         </a>
+         <a class="gcard" href="https://github.com/mulle-cc/mulle-cpp-engine" rel="noopener">
+            <span class="gcard-top"><span class="gcard-icon" aria-hidden="true">⚙️</span><span class="gcard-name">mulle-cpp-engine</span></span>
+            <span class="gcard-desc">The pure-C preprocessor engine behind mulle-cpp and mulle-cc.</span>
+            <span class="gcard-repo">mulle-cc / mulle-cpp-engine ↗</span>
+         </a>
+         <a class="gcard" href="https://github.com/mulle-cc/mulle-cpp" rel="noopener">
+            <span class="gcard-top"><span class="gcard-icon" aria-hidden="true">🧵</span><span class="gcard-name">mulle-cpp</span></span>
+            <span class="gcard-desc">The C preprocessor, run as a filter that writes a token stream to stdout.</span>
+            <span class="gcard-repo">mulle-cc / mulle-cpp ↗</span>
+         </a>
+         <a class="gcard" href="https://github.com/mulle-cc/mulle-cpp-lexer" rel="noopener">
+            <span class="gcard-top"><span class="gcard-icon" aria-hidden="true">🔎</span><span class="gcard-name">mulle-cpp-lexer</span></span>
+            <span class="gcard-desc">Tokenization for a C preprocessor.</span>
+            <span class="gcard-repo">mulle-cc / mulle-cpp-lexer ↗</span>
+         </a>
+         <a class="gcard" href="https://github.com/mulle-objc/mulle-objc-runtime" rel="noopener">
+            <span class="gcard-top"><span class="gcard-icon" aria-hidden="true">⏩</span><span class="gcard-name">mulle-objc-runtime</span></span>
+            <span class="gcard-desc">A portable Objective-C runtime written in C11.</span>
+            <span class="gcard-repo">mulle-objc / mulle-objc-runtime ↗</span>
+         </a>
+         <a class="gcard" href="https://github.com/mulle-sde/mulle-sde" rel="noopener">
+            <span class="gcard-top"><span class="gcard-icon gcard-icon-mono" aria-hidden="true">&gt;_</span><span class="gcard-name">mulle-sde</span></span>
+            <span class="gcard-desc">Cross-platform IDE for the command line, and the build system mulle-cc uses.</span>
+            <span class="gcard-repo">mulle-sde / mulle-sde ↗</span>
+         </a>
+         <a class="gcard" href="https://github.com/mulle-core/mulle-core" rel="noopener">
+            <span class="gcard-top"><span class="gcard-icon" aria-hidden="true">🌋</span><span class="gcard-name">mulle-core</span></span>
+            <span class="gcard-desc">Amalgamated C libraries that mulle-cc links against.</span>
+            <span class="gcard-repo">mulle-core / mulle-core ↗</span>
+         </a>
+         <a class="gcard" href="https://github.com/mulle-cc/mulle-cosmopolitan" rel="noopener">
+            <span class="gcard-top"><span class="gcard-icon" aria-hidden="true">🌍</span><span class="gcard-name">mulle-cosmopolitan</span></span>
+            <span class="gcard-desc">Cosmocc SDK for one static APE binary that runs on Linux, macOS, Windows and the BSDs.</span>
+            <span class="gcard-repo">mulle-cc / mulle-cosmopolitan ↗</span>
+         </a>
+         <a class="gcard" href="https://github.com/mulle-cc/mulle-cosmopolitan-cc" rel="noopener">
+            <span class="gcard-top"><span class="gcard-icon" aria-hidden="true">🎪</span><span class="gcard-name">mulle-cosmopolitan-cc</span></span>
+            <span class="gcard-desc">Compiler wrappers that turn the output into Actually Portable Executables.</span>
+            <span class="gcard-repo">mulle-cc / mulle-cosmopolitan-cc ↗</span>
+         </a>
+         <a class="gcard" href="https://github.com/mulle-cc/mulle-musl" rel="noopener">
+            <span class="gcard-top"><span class="gcard-icon" aria-hidden="true">🐚</span><span class="gcard-name">mulle-musl</span></span>
+            <span class="gcard-desc">Builds musl for fully static mulle-objc and C projects.</span>
+            <span class="gcard-repo">mulle-cc / mulle-musl ↗</span>
+         </a>
+         <a class="gcard" href="https://github.com/mulle-cc/mulle-musl-cc" rel="noopener">
+            <span class="gcard-top"><span class="gcard-icon" aria-hidden="true">🐚</span><span class="gcard-name">mulle-musl-cc</span></span>
+            <span class="gcard-desc">Adds the missing -static flag to musl-gcc and clang.</span>
+            <span class="gcard-repo">mulle-cc / mulle-musl-cc ↗</span>
+         </a>
+         <a class="gcard" href="https://github.com/mulle-cc/mulle-objc-cc" rel="noopener">
+            <span class="gcard-top"><span class="gcard-icon" aria-hidden="true">🧭</span><span class="gcard-name">mulle-objc-cc</span></span>
+            <span class="gcard-desc">Build setting that makes mulle-clang the default Objective-C compiler.</span>
+            <span class="gcard-repo">mulle-cc / mulle-objc-cc ↗</span>
+         </a>
+         <a class="gcard" href="https://github.com/mulle-cc/mulle-clang-mingw" rel="noopener">
+            <span class="gcard-top"><span class="gcard-icon" aria-hidden="true">🪟</span><span class="gcard-name">mulle-clang-mingw</span></span>
+            <span class="gcard-desc">Builds mulle-clang for Windows, from i686 through aarch64.</span>
+            <span class="gcard-repo">mulle-cc / mulle-clang-mingw ↗</span>
+         </a>
+         <a class="gcard" href="https://github.com/mulle-cc/mulle-clang-cpack" rel="noopener">
+            <span class="gcard-top"><span class="gcard-icon" aria-hidden="true">📦</span><span class="gcard-name">mulle-clang-cpack</span></span>
+            <span class="gcard-desc">Packages mulle-clang binaries into redistributable installers with CPack.</span>
+            <span class="gcard-repo">mulle-cc / mulle-clang-cpack ↗</span>
+         </a>
+         <a class="gcard" href="https://github.com/mulle-cc/roam-code" rel="noopener">
+            <span class="gcard-top"><span class="gcard-icon" aria-hidden="true">🗺️</span><span class="gcard-name">roam-code</span></span>
+            <span class="gcard-desc">Local codebase intelligence that lets AI agents prove what they changed.</span>
+            <span class="gcard-repo">mulle-cc / roam-code ↗</span>
+         </a>
+         <a class="gcard" href="https://github.com/mulle-cc/mulle-agvtool" rel="noopener">
+            <span class="gcard-top"><span class="gcard-icon" aria-hidden="true">🔖</span><span class="gcard-name">mulle-agvtool</span></span>
+            <span class="gcard-desc">Syncs CocoaPods podspec versions with an Xcode project.</span>
+            <span class="gcard-repo">mulle-cc / mulle-agvtool ↗</span>
+         </a>
+      </div>
+
+      <p class="gallery-note">
+         Need a compiler today? mulle-clang ships for macOS, Linux and Windows
+         — 22.1.8.8 on macOS and Linux, 23.1.3.1 on Windows.
+         <a href="https://github.com/mulle-cc/mulle-clang-project/releases" rel="noopener">Releases ↗</a>
+         <a href="https://mulle-objc.github.io/install.html" rel="noopener">Install guide ↗</a>
+      </p>
+   </section>
+
+</main>
+
+<footer class="site-footer">
+   <div class="wrap footer-inner">
+      <div class="footer-top">
+         <div class="footer-brand">
+            <p class="footer-logo"><span class="brand-mark" aria-hidden="true">cc</span> mulle-cc</p>
+            <p>The C and Objective-C compiler for the mulle ecosystem.</p>
+            <p class="footer-fine">By <a href="https://www.mulle-kybernetik.com/weblog" rel="noopener">Nat! (Mulle kybernetiK)</a>.</p>
+         </div>
+
+         <div class="footer-cols">
+            <div>
+               <h4>Compiler</h4>
+               <a href="https://github.com/mulle-cc/mulle-cc" rel="noopener">Source</a>
+               <a href="https://github.com/mulle-cc/mulle-cc/blob/master/README.md" rel="noopener">README</a>
+               <a href="https://github.com/mulle-cc/mulle-cc/blob/master/COMPONENTS.md" rel="noopener">Components</a>
+               <a href="https://github.com/mulle-cc/mulle-cc/blob/master/MATCHPLAN-MULLE-CC.md" rel="noopener">Matchplan</a>
+            </div>
+            <div>
+               <h4>Tools</h4>
+               <a href="https://github.com/mulle-cc/mulle-clang-project" rel="noopener">mulle-clang</a>
+               <a href="https://github.com/mulle-cc/mulle-gdb" rel="noopener">mulle-gdb</a>
+               <a href="https://github.com/mulle-cc/tree-sitter-mulle-objc" rel="noopener">tree-sitter grammar</a>
+               <a href="https://github.com/mulle-cc" rel="noopener">All repositories</a>
+            </div>
+            <div>
+               <h4>Ecosystem</h4>
+               <a href="https://mulle-objc.github.io/" rel="noopener">mulle-objc</a>
+               <a href="https://mulle-core.github.io/" rel="noopener">mulle-core</a>
+               <a href="https://mulle-sde.github.io/" rel="noopener">mulle-sde</a>
+               <a href="https://discord.gg/5PAnRR28aM" rel="noopener">Discord</a>
+            </div>
+         </div>
+      </div>
+
+      <div class="footer-bottom">
+         <p>© 2026 Nat! · Mulle kybernetiK · BSD-3-Clause</p>
+         <p>Hand-written HTML and CSS, served from the repository root.</p>
+      </div>
+   </div>
+</footer>
+
+</body>
+</html>

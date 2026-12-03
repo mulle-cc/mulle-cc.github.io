@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675">
+   <defs>
+      <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+         <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#d8d0f0" stroke-opacity="0.035" stroke-width="1"/>
+      </pattern>
+      <pattern id="hazard" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+         <rect width="18" height="18" fill="#b98cff"/>
+         <rect width="9" height="18" fill="#0a0a12"/>
+      </pattern>
+      <radialGradient id="glow" cx="50%" cy="0%" r="80%">
+         <stop offset="0%" stop-color="#b98cff" stop-opacity="0.14"/>
+         <stop offset="65%" stop-color="#b98cff" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="glow2" cx="88%" cy="115%" r="70%">
+         <stop offset="0%" stop-color="#5ce4a4" stop-opacity="0.10"/>
+         <stop offset="70%" stop-color="#5ce4a4" stop-opacity="0"/>
+      </radialGradient>
+   </defs>
+
+   <rect width="1200" height="675" fill="#0a0a12"/>
+   <rect width="1200" height="675" fill="url(#grid)"/>
+   <rect width="1200" height="675" fill="url(#glow)"/>
+   <rect width="1200" height="675" fill="url(#glow2)"/>
+
+   <!-- hazard tape -->
+   <rect x="0" y="0" width="1200" height="7" fill="url(#hazard)" opacity="0.7"/>
+
+   <!-- frame -->
+   <rect x="40.5" y="40.5" width="1119" height="594" fill="none" stroke="#d8d0f0" stroke-opacity="0.16"/>
+
+   <!-- brand -->
+   <g transform="translate(80, 74)">
+      <rect x="0.5" y="0.5" width="32" height="32" fill="none" stroke="#b98cff"/>
+      <text x="16" y="22" text-anchor="middle" font-family="DejaVu Sans Mono, monospace"
+            font-size="15" fill="#b98cff">cc</text>
+      <text x="45" y="21" font-family="DejaVu Sans Mono, monospace"
+            font-size="19" fill="#f3f1f8">mulle-cc</text>
+   </g>
+
+   <text x="80" y="101" font-family="DejaVu Sans Mono, monospace"
+         font-size="11" letter-spacing="3" fill="#827e96">C + OBJECTIVE-C · X86-64 · IN DEVELOPMENT</text>
+
+   <!-- headline -->
+   <text x="78" y="266" font-family="Noto Serif, DejaVu Serif, serif"
+         font-size="88" font-weight="600" letter-spacing="-3" fill="#f3f1f8">Objective-C</text>
+   <text x="78" y="358" font-family="Noto Serif, DejaVu Serif, serif"
+         font-size="88" font-weight="600" letter-spacing="-3" fill="#f3f1f8">in.<tspan
+         font-weight="500" font-style="italic" fill="#b98cff"> C out.</tspan></text>
+
+   <text x="82" y="416" font-family="DejaVu Sans Mono, monospace"
+         font-size="14" fill="#b6b2c6">One tree of Objective-C classes, several outputs.</text>
+
+   <!-- site board -->
+   <g>
+      <rect x="690.5" y="150.5" width="429" height="379" fill="#14141f" stroke="#d8d0f0" stroke-opacity="0.26"/>
+
+      <rect x="690.5" y="150.5" width="429" height="35" fill="#b98cff"/>
+      <text x="706" y="173" font-family="DejaVu Sans Mono, monospace"
+            font-size="10" font-weight="bold" letter-spacing="2" fill="#0a0a12">ROUTE BOARD</text>
+      <text x="1104" y="173" text-anchor="end" font-family="DejaVu Sans Mono, monospace"
+            font-size="10" font-weight="bold" letter-spacing="2" fill="#0a0a12">BOARD 01</text>
+
+      <text x="712" y="230" font-family="DejaVu Sans, sans-serif"
+            font-size="34" font-weight="bold" letter-spacing="0" fill="#f3f1f8">MULLE-CC</text>
+      <text x="712" y="253" font-family="DejaVu Sans Mono, monospace"
+            font-size="10" letter-spacing="2" fill="#827e96">ONE SOURCE TREE</text>
+
+      <g font-family="DejaVu Sans Mono, monospace" font-size="10">
+         <text x="712" y="292" letter-spacing="1.5" fill="#827e96">IN</text>
+         <text x="1104" y="292" text-anchor="end" fill="#f3f1f8">C + Objective-C</text>
+         <line x1="712" y1="302" x2="1104" y2="302" stroke="#d8d0f0" stroke-opacity="0.07"/>
+
+         <text x="712" y="328" letter-spacing="1.5" fill="#827e96">PREPROCESS</text>
+         <text x="1104" y="328" text-anchor="end" fill="#f3f1f8">includes · macros</text>
+         <line x1="712" y1="338" x2="1104" y2="338" stroke="#d8d0f0" stroke-opacity="0.07"/>
+
+         <text x="712" y="364" letter-spacing="1.5" fill="#827e96">TREE</text>
+         <text x="1104" y="364" text-anchor="end" fill="#f3f1f8">one AST of Objective-C classes</text>
+         <line x1="712" y1="374" x2="1104" y2="374" stroke="#d8d0f0" stroke-opacity="0.07"/>
+
+         <text x="712" y="400" letter-spacing="1.5" fill="#827e96">OUT</text>
+         <text x="1104" y="400" text-anchor="end" fill="#5ce4a4">.c · .ir · .o (ELF / Mach-O)</text>
+      </g>
+
+      <g transform="translate(992, 424) rotate(-7)">
+         <rect x="0.5" y="0.5" width="112" height="26" fill="none" stroke="#5ce4a4"/>
+         <text x="56" y="17" text-anchor="middle" font-family="DejaVu Sans Mono, monospace"
+               font-size="9" font-weight="bold" letter-spacing="1.5" fill="#5ce4a4">IN DEVELOPMENT</text>
+      </g>
+
+      <line x1="690.5" y1="494.5" x2="1119.5" y2="494.5" stroke="#d8d0f0" stroke-opacity="0.14"/>
+      <text x="706" y="515" font-family="DejaVu Sans Mono, monospace"
+            font-size="9" letter-spacing="1.5" fill="#827e96">C + OBJECTIVE-C, ONE TREE</text>
+      <text x="1104" y="515" text-anchor="end" font-family="DejaVu Sans Mono, monospace"
+            font-size="9" letter-spacing="1.5" fill="#827e96">59 / 59 TESTS</text>
+   </g>
+
+   <!-- footer -->
+   <line x1="80" y1="560" x2="1120" y2="560" stroke="#d8d0f0" stroke-opacity="0.14"/>
+   <text x="80" y="594" font-family="DejaVu Sans Mono, monospace"
+         font-size="11" letter-spacing="2" fill="#827e96">MULLE-CC.GITHUB.IO</text>
+   <text x="1120" y="594" text-anchor="end" font-family="DejaVu Sans Mono, monospace"
+         font-size="11" letter-spacing="2" fill="#827e96">BSD-3-CLAUSE · 2026</text>
+</svg>

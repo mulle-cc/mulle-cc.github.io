@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+   <rect width="64" height="64" fill="#0a0a12"/>
+   <rect x="7.5" y="7.5" width="49" height="49" fill="none" stroke="#b98cff" stroke-width="1.5"/>
+   <text x="32" y="41" text-anchor="middle"
+         font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+         font-size="25" font-weight="500" letter-spacing="-1" fill="#b98cff">cc</text>
+</svg>
