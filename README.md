@@ -43,6 +43,16 @@ Everything visible is semantic HTML and CSS. The mobile menu is `<details>`.
 Open `index.html` in a browser. GitHub Pages publishes the repository root
 directly (`.nojekyll` is present), so pushing is deploying.
 
+## Deploy
+
+GitHub Pages serves the `master` branch root directly as a legacy build —
+no workflow, no Jekyll. The repository is public, and the site is published at
+<https://mulle-cc.github.io/> with HTTPS enforced. Push to `master` to deploy:
+
+```sh
+git push origin master
+```
+
 ## License
 
 BSD-3-Clause, same as mulle-cc.
