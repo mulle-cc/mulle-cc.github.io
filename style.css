@@ -315,23 +315,23 @@ code {
 
 .hero-copy { max-width: 900px; }
 
-/* a paper band across the top-right corner: the compiler is not released yet */
+/* a floating corner sash: the status stays over the page as it scrolls */
 .release-ribbon {
-   position: absolute;
-   top: 0;
-   left: 58%;
+   position: fixed;
+   top: 5.2rem;
+   right: -48px;
    z-index: 2;
-   width: 52vw;
+   width: 360px;
    margin: 0;
-   padding: 10px 0 9px;
-   transform-origin: 0 50%;
-   transform: rotate(23deg);
-   background: rgba(10, 10, 18, 0.88);
+   padding: 9px 0 8px;
+   transform-origin: 100% 50%;
+   transform: rotate(-30deg);
+   background: rgba(10, 10, 18, 0.82);
    border-top: 1px solid rgba(95, 214, 230, 0.7);
    border-bottom: 1px solid rgba(95, 214, 230, 0.7);
    color: var(--cyan);
    font-family: var(--font-mono);
-   font-size: clamp(0.74rem, 1.1vw, 0.9rem);
+   font-size: clamp(0.7rem, 0.9vw, 0.82rem);
    font-weight: 700;
    line-height: 1.1;
    letter-spacing: 0.22em;
@@ -339,6 +339,7 @@ code {
    text-transform: uppercase;
    white-space: nowrap;
    box-shadow: 0 0 26px rgba(95, 214, 230, 0.12);
+   pointer-events: none;
 }
 
 .kicker {
@@ -876,10 +877,14 @@ code {
    .hero::after { display: none; }
 
    .release-ribbon {
-      position: static;
-      width: auto;
-      margin: 0 var(--pad) 20px;
-      transform: none;
+      top: auto;
+      bottom: 1rem;
+      right: -34px;
+      width: 210px;
+      padding: 8px 0 7px;
+      transform: rotate(34deg);
+      font-size: 0.6rem;
+      letter-spacing: 0.16em;
    }
 
    .parts-list a {
